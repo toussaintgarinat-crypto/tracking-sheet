@@ -853,6 +853,7 @@ async function urgenceEditView(id) {
   const f = existing ? { ...ug.blank(), ...existing, trust: { ...ug.blank().trust, ...(existing.trust || {}) }, contacts: [...ug.blank().contacts].map((c, i) => ({ ...c, ...(existing.contacts?.[i] || {}) })) } : ug.blank();
   const inp = (key, label, ph, type = 'text') => h('label', {}, label, h('input', { type, value: f[key] || '', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }));
   const area = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
+  const area2 = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', maxlength: ug.MAX_FIELD, placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
   const blood = h('select', { 'aria-label': 'Groupe sanguin', onchange: e => { f.blood = e.target.value; count(); } }, ug.BLOODS.map(b => h('option', { value: b, selected: b === f.blood }, b || '— non renseigné')));
   const counter = h('p', { class: 'hint' });
   function count() { const n = ug.bytes(f); counter.textContent = `Taille du QR : ${n} / ${ug.MAX_BYTES} octets${n > ug.MAX_BYTES ? ' : trop dense, raccourcissez' : ''}`; counter.classList.toggle('error', n > ug.MAX_BYTES); }
@@ -871,6 +872,10 @@ async function urgenceEditView(id) {
     h('label', {}, 'Groupe sanguin', blood),
     area('allergies', 'Allergies', 'Ex : pénicilline, arachide'), area('meds', 'Traitements en cours', 'Ex : insuline, anticoagulant'),
     area('conditions', 'Antécédents / maladies', 'Ex : diabète type 1, asthme'), area('devices', 'Dispositifs médicaux', 'Ex : pacemaker, prothèse de hanche'),
+    h('h2', {}, 'Si la personne est en difficulté (lieu public, magasin…)'),
+    h('p', { class: 'hint' }, 'Facultatif. Une ou deux phrases pour qu’un commerçant, un agent de sécurité ou un passant sache comment réagir. Elles apparaissent en premier à la lecture du QR.'),
+    area2('special', 'À savoir (pathologie)', 'Ex : trouble du spectre autistique, schizophrénie, épilepsie'),
+    area2('care', 'Conduite à tenir', 'Ex : parler calmement, ne pas toucher ni crier, l’isoler du bruit, appeler sa mère'),
     h('h2', {}, 'Personnes à prévenir'), contactRow(f.contacts[0], 0), contactRow(f.contacts[1], 1), contactRow(f.contacts[2], 2),
     h('h2', {}, 'Personne de confiance'), h('p', { class: 'hint' }, 'La personne que vous avez désignée pour être consultée et transmettre vos volontés si vous ne pouvez plus vous exprimer.'),
     contactRow(f.trust, 'confiance'),
@@ -894,7 +899,8 @@ async function urgenceCarteView(id) {
   put(h('div', { class: 'eprint' },
     h('div', { class: 'ecard' }, h('div', { class: 'etext' }, h('strong', {}, '🆘 URGENCE MÉDICALE'), h('b', {}, f.name),
       f.birth ? h('span', {}, 'Né(e) le ' + f.birth.split('-').reverse().join('/')) : null, f.blood ? h('span', {}, 'Groupe ' + f.blood) : null,
-      f.allergies ? h('span', { class: 'eall' }, 'Allergies : ' + f.allergies) : null, h('small', {}, 'Scanner le QR code →')), h('div', { class: 'eqr' }, qr())),
+      f.allergies ? h('span', { class: 'eall' }, 'Allergies : ' + f.allergies) : null,
+      f.care ? h('span', { class: 'eall' }, 'Conduite à tenir : ' + f.care) : null, h('small', {}, 'Scanner le QR code →')), h('div', { class: 'eqr' }, qr())),
     h('div', { class: 'efull' }, h('h2', {}, 'Fiche d’urgence : ' + f.name), h('div', { class: 'qrbox' }, qr()), h('pre', { class: 'raw' }, L.join('\n')))),
     h('p', { class: 'hint' }, `Le QR contient exactement ce texte (${n} octets) : tout lecteur de QR l’affiche, sans application ni réseau.`),
     h('button', { class: 'btn big', type: 'button', onclick: () => window.print() }, '🖨 Imprimer (carte à découper + fiche)'),

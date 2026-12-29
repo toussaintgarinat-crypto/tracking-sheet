@@ -1,9 +1,17 @@
 // Numéro de version affiché dans l'application + notes « Nouveautés » pour les utilisateurs.
 // À chaque publication : ajouter une entrée EN TÊTE de NEWS, mettre VERSION à jour,
 // et incrémenter VERSION dans sw.js (pour que les appareils récupèrent la nouvelle version).
-export const VERSION = '1.6';
+export const VERSION = '1.7';
 
 export const NEWS = [
+  {
+    v: '1.7', date: '2026-12-29', title: 'Fiche d’urgence : conduite à tenir',
+    items: [
+      '🆘 La fiche d’urgence accepte maintenant une « particularité » (pathologie) et une « conduite à tenir » en une ou deux phrases, pour aider un commerçant, un agent de sécurité ou un passant à réagir avec bienveillance si la personne est en difficulté.',
+      '👀 Ces deux lignes apparaissent en premier quand on scanne le QR, et la conduite à tenir figure aussi sur la carte portefeuille.',
+    ],
+    tip: 'Restez factuel et court : ce QR n’est pas protégé par un code, tout le monde qui le scanne le lit.',
+  },
   {
     v: '1.6', date: '2026-11-08', title: 'Maternité : selles multiples et courbe de poids',
     items: [

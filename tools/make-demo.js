@@ -38,7 +38,7 @@ const OUT = path.join(__dirname, '..', 'docs');
     const t = await db.get('patients', 'tom'); t.msgs = [{ id: 'm1', ts: now - 5 * H, kind: 'ask', text: 'Tout va bien ?' }]; await db.put('patients', t);
     await remote('tom', 'papa', 'Papa de Tom', 'parent', [[2 * H, { temp: 36.9, fc: 74 }]], [{ id: 'r1', ts: now - 4 * H, kind: 'reply', to: 'm1', choice: 'ok', text: '' }]);
     // Fiche d'urgence
-    await db.put('emergency', { ...ug.blank(), id: 'u1', label: 'Léa', name: 'Léa Martin (exemple)', birth: '2018-03-12', blood: 'O+', allergies: 'pénicilline, arachide', meds: 'insuline (pompe)', conditions: 'diabète de type 1', devices: 'pompe à insuline',
+    await db.put('emergency', { ...ug.blank(), id: 'u1', label: 'Léa', name: 'Léa Martin (exemple)', birth: '2018-03-12', blood: 'O+', allergies: 'pénicilline, arachide', meds: 'insuline (pompe)', conditions: 'diabète de type 1', devices: 'pompe à insuline', special: 'enfant autiste, très sensible au bruit', care: 'parler doucement, ne pas la toucher, appeler sa mère',
       contacts: [{ n: 'Sophie Martin', r: 'mère', t: '06 00 00 00 01' }, { n: 'Marc Martin', r: 'père', t: '06 00 00 00 02' }, { n: '', t: '', r: '' }],
       trust: { n: 'Sophie Martin', r: 'mère', t: '06 00 00 00 01' }, directives: 'Sans objet (mineure)', doctor: 'Dr Dupont', doctorTel: '05 00 00 00 03', note: 'Parle français', updated: now });
   });
