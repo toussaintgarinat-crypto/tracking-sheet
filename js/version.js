@@ -1,9 +1,17 @@
 // Numéro de version affiché dans l'application + notes « Nouveautés » pour les utilisateurs.
 // À chaque publication : ajouter une entrée EN TÊTE de NEWS, mettre VERSION à jour,
 // et incrémenter VERSION dans sw.js (pour que les appareils récupèrent la nouvelle version).
-export const VERSION = '1.10';
+export const VERSION = '1.11';
 
 export const NEWS = [
+  {
+    v: '1.11', date: '2026-12-30', title: 'Fiche d’urgence : formulation neutre',
+    items: [
+      '📝 « À savoir (pathologie) » devient « Ce qu’il faut savoir sur moi », et la liste devient « Situations courantes ».',
+      '🔒 Choisir une situation remplit maintenant la case avec une phrase sans nom de maladie (par exemple « Besoin de calme, de phrases courtes et de temps »). Vous gardez la main pour modifier.',
+      'ℹ️ Un rappel indique que ces lignes sont lisibles par tous ceux qui scannent le QR.',
+    ],
+  },
   {
     v: '1.10', date: '2026-12-30', title: 'Fiche discrète : sans le titre « Urgence médicale »',
     items: [

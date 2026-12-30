@@ -43,21 +43,21 @@ export const hasMini = f => !!(clean(f.special) || clean(f.care));
 export const miniPayload = f => miniLines(f).join('\n');
 export const miniBytes = f => new TextEncoder().encode(miniPayload(f)).length;
 
-// ---- Pathologies courantes → « À savoir » + « Conduite à tenir » pré-remplis (conseils généraux pour un passant, à adapter avec le médecin) ----
+// ---- Situations courantes → « Ce qu'il faut savoir sur moi » (phrase neutre, SANS nom de maladie) + « Conduite à tenir » pré-remplis (conseils généraux pour un passant, à adapter avec le médecin) ----
 export const PRESETS = [
-  { k: 'tsa', label: 'Trouble du spectre autistique', care: 'Parler calmement, phrases courtes. Ne pas toucher ni crier. L’isoler du bruit et de la foule, lui laisser du temps. Appeler la personne à prévenir.' },
-  { k: 'epi', label: 'Épilepsie', care: 'Pendant la crise : ne rien mettre dans la bouche, ne pas la retenir, protéger la tête. Après : la mettre sur le côté. Appeler le 15 si la crise dure plus de 5 min ou en cas de blessure.' },
-  { k: 'dia', label: 'Diabète (sous insuline)', care: 'Malaise, sueurs, confusion : si elle est consciente, donner du sucre (jus, 3 morceaux). Si elle est inconsciente : ne rien donner à boire, la mettre sur le côté, appeler le 15.' },
-  { k: 'sch', label: 'Schizophrénie', care: 'Parler calmement, sans contredire ni se moquer. Rester à distance, éviter la foule et le bruit. Ne pas la toucher sans prévenir. Appeler un proche, ou le 15 en cas de danger.' },
-  { k: 'bip', label: 'Trouble bipolaire', care: 'Parler calmement, sans élever la voix ni contredire. Éviter la foule et le bruit. Appeler la personne à prévenir ; le 15 si elle est en danger ou met autrui en danger.' },
-  { k: 'ang', label: 'Crise d’angoisse / trouble anxieux', care: 'Rester près d’elle, calme. La faire respirer lentement avec vous, l’isoler du bruit. Ne pas minimiser. Appeler un proche si la crise persiste.' },
-  { k: 'ast', label: 'Asthme', care: 'Crise : l’asseoir, l’aider à prendre son inhalateur (souvent bleu) qu’elle a sur elle. Rester calme. Appeler le 15 si pas d’amélioration rapide ou lèvres bleutées.' },
-  { k: 'all', label: 'Allergie sévère (risque de choc)', care: 'Gonflement du visage ou gêne respiratoire : l’aider à utiliser son stylo d’adrénaline (cuisse) et appeler le 15 immédiatement. Ne pas la laisser seule.' },
-  { k: 'car', label: 'Maladie cardiaque', care: 'Douleur dans la poitrine ou malaise : l’asseoir au calme, appeler le 15, ne pas la laisser seule. Inconsciente et ne respire pas : massage cardiaque et défibrillateur.' },
-  { k: 'ant', label: 'Sous anticoagulants', care: 'En cas de chute, de choc à la tête ou de saignement, même léger : appuyer fermement sur la plaie et appeler le 15.' },
-  { k: 'alz', label: 'Maladie d’Alzheimer / troubles de la mémoire', care: 'Peut être désorientée. Parler doucement, sans la contredire, ne pas la laisser partir seule. Appeler la personne à prévenir indiquée.' },
-  { k: 'dis', label: 'Déficience intellectuelle (ex. trisomie 21)', care: 'Parler simplement et avec bienveillance, sans la brusquer. Ne pas la laisser seule. Appeler la personne à prévenir.' },
-  { k: 'sou', label: 'Surdité / malentendant', care: 'Ne comprend pas à l’oral : se placer face à elle, articuler, écrire ou faire des gestes. Ne pas crier.' },
+  { k: 'tsa', label: 'Trouble du spectre autistique', special: 'Besoin de calme, de phrases courtes et de temps', care: 'Parler calmement, phrases courtes. Ne pas toucher ni crier. L’isoler du bruit et de la foule, lui laisser du temps. Appeler la personne à prévenir.' },
+  { k: 'epi', label: 'Épilepsie', special: 'Peut faire une crise : perte de contact, mouvements involontaires', care: 'Pendant la crise : ne rien mettre dans la bouche, ne pas la retenir, protéger la tête. Après : la mettre sur le côté. Appeler le 15 si la crise dure plus de 5 min ou en cas de blessure.' },
+  { k: 'dia', label: 'Diabète (sous insuline)', special: 'Peut faire un malaise lié au taux de sucre', care: 'Malaise, sueurs, confusion : si elle est consciente, donner du sucre (jus, 3 morceaux). Si elle est inconsciente : ne rien donner à boire, la mettre sur le côté, appeler le 15.' },
+  { k: 'sch', label: 'Schizophrénie', special: 'Besoin de calme et de douceur ; peut être perturbé(e) par la foule et le bruit', care: 'Parler calmement, sans contredire ni se moquer. Rester à distance, éviter la foule et le bruit. Ne pas la toucher sans prévenir. Appeler un proche, ou le 15 en cas de danger.' },
+  { k: 'bip', label: 'Trouble bipolaire', special: 'Besoin de calme ; peut être très agité(e) ou très fatigué(e)', care: 'Parler calmement, sans élever la voix ni contredire. Éviter la foule et le bruit. Appeler la personne à prévenir ; le 15 si elle est en danger ou met autrui en danger.' },
+  { k: 'ang', label: 'Crise d’angoisse / trouble anxieux', special: 'Peut faire une crise d’angoisse', care: 'Rester près d’elle, calme. La faire respirer lentement avec vous, l’isoler du bruit. Ne pas minimiser. Appeler un proche si la crise persiste.' },
+  { k: 'ast', label: 'Asthme', special: 'Peut avoir une crise de gêne respiratoire', care: 'Crise : l’asseoir, l’aider à prendre son inhalateur (souvent bleu) qu’elle a sur elle. Rester calme. Appeler le 15 si pas d’amélioration rapide ou lèvres bleutées.' },
+  { k: 'all', label: 'Allergie sévère (risque de choc)', special: 'Risque de réaction allergique grave', care: 'Gonflement du visage ou gêne respiratoire : l’aider à utiliser son stylo d’adrénaline (cuisse) et appeler le 15 immédiatement. Ne pas la laisser seule.' },
+  { k: 'car', label: 'Maladie cardiaque', special: 'Fragilité du cœur : risque de malaise', care: 'Douleur dans la poitrine ou malaise : l’asseoir au calme, appeler le 15, ne pas la laisser seule. Inconsciente et ne respire pas : massage cardiaque et défibrillateur.' },
+  { k: 'ant', label: 'Sous anticoagulants', special: 'Prend un médicament qui fait saigner plus longtemps', care: 'En cas de chute, de choc à la tête ou de saignement, même léger : appuyer fermement sur la plaie et appeler le 15.' },
+  { k: 'alz', label: 'Maladie d’Alzheimer / troubles de la mémoire', special: 'Peut être désorienté(e) et ne pas retrouver son chemin', care: 'Peut être désorientée. Parler doucement, sans la contredire, ne pas la laisser partir seule. Appeler la personne à prévenir indiquée.' },
+  { k: 'dis', label: 'Déficience intellectuelle (ex. trisomie 21)', special: 'Besoin de mots simples et de bienveillance', care: 'Parler simplement et avec bienveillance, sans la brusquer. Ne pas la laisser seule. Appeler la personne à prévenir.' },
+  { k: 'sou', label: 'Surdité / malentendant', special: 'Entend très mal ou pas du tout', care: 'Ne comprend pas à l’oral : se placer face à elle, articuler, écrire ou faire des gestes. Ne pas crier.' },
 ];
 const KEY = 'urgPresets';
 export function loadCustom() {

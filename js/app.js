@@ -859,26 +859,26 @@ async function urgenceEditView(id) {
   const inp = (key, label, ph, type = 'text') => h('label', {}, label, h('input', { type, value: f[key] || '', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }));
   const area = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
   const area2 = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', maxlength: ug.MAX_FIELD, placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
-  const special = area2('special', 'À savoir (pathologie)', 'Ex : trouble du spectre autistique, schizophrénie, épilepsie');
+  const special = area2('special', 'Ce qu’il faut savoir sur moi', 'Ex : besoin de calme et de phrases courtes');
   const care = area2('care', 'Conduite à tenir', 'Ex : parler calmement, ne pas toucher ni crier, l’isoler du bruit, appeler sa mère');
   const setTxt = (lab, k, v) => { lab.querySelector('textarea').value = v; f[k] = v; };
   let customs = ug.loadCustom();
-  const presetSel = h('select', { 'aria-label': 'Choisir une pathologie dans la liste', onchange: e => pick(e.target.value) });
+  const presetSel = h('select', { 'aria-label': 'Choisir une situation dans la liste', onchange: e => pick(e.target.value) });
   const removePreset = h('button', { class: 'btn danger', type: 'button', hidden: true, onclick: () => {
     const cur = presetSel.value; if (!cur.startsWith('c:')) return;
     confirmDo('Retirer « ' + cur.slice(2) + ' » de votre liste ?', () => { customs = customs.filter(c => c.label !== cur.slice(2)); ug.saveCustom(customs); fillSel(''); toast('Retiré de votre liste'); });
   } }, '🗑 Retirer de ma liste');
   function fillSel(cur) {
     presetSel.replaceChildren(h('option', { value: '' }, '— Choisir dans la liste —'),
-      customs.length ? h('optgroup', { label: 'Mes pathologies' }, customs.map(p => h('option', { value: 'c:' + p.label }, p.label))) : null,
-      h('optgroup', { label: 'Pathologies courantes' }, ug.PRESETS.map(p => h('option', { value: 'p:' + p.k }, p.label))));
+      customs.length ? h('optgroup', { label: 'Mes situations' }, customs.map(p => h('option', { value: 'c:' + p.label }, p.label))) : null,
+      h('optgroup', { label: 'Situations courantes' }, ug.PRESETS.map(p => h('option', { value: 'p:' + p.k }, p.label))));
     presetSel.value = cur; removePreset.hidden = !cur.startsWith('c:');
   }
   function pick(v) {
     removePreset.hidden = !v.startsWith('c:');
     const p = v.startsWith('c:') ? customs.find(c => c.label === v.slice(2)) : ug.PRESETS.find(x => 'p:' + x.k === v);
     if (!p) return;
-    const apply = () => { setTxt(special, 'special', p.label); setTxt(care, 'care', p.care); count(); };
+    const apply = () => { setTxt(special, 'special', p.special || p.label); setTxt(care, 'care', p.care); count(); };
     if ((f.care || '').trim() && f.care !== p.care) confirmDo('Remplacer la conduite à tenir actuelle par celle de « ' + p.label + ' » ?', apply); else apply();
   }
   function addPreset() {
@@ -909,7 +909,8 @@ async function urgenceEditView(id) {
     h('h2', {}, 'Si la personne est en difficulté (lieu public, magasin…)'),
     h('p', { class: 'hint' }, 'Facultatif. Une ou deux phrases pour qu’un commerçant, un agent de sécurité ou un passant sache comment réagir. Elles apparaissent en premier à la lecture du QR.'),
     h('label', {}, 'Choisir dans la liste', presetSel),
-    h('p', { class: 'hint' }, 'Choisir une pathologie remplit les deux cases ci-dessous : relisez et adaptez-les (idéalement avec votre médecin). Conseils généraux pour un passant, pas une consigne médicale.'),
+    h('p', { class: 'hint' }, 'Choisir une situation remplit les deux cases ci-dessous avec des phrases sans nom de maladie : relisez et adaptez-les (idéalement avec votre médecin). Conseils généraux pour un passant, pas une consigne médicale.'),
+    h('p', { class: 'hint' }, '🔒 Ces deux lignes sont lisibles par n’importe quel passant qui scanne le QR : n’écrivez que ce que vous acceptez de montrer à un inconnu, de préférence des besoins (« besoin de calme ») plutôt qu’un diagnostic. Pour un proche : avec son accord, ou celui de son représentant légal.'),
     special, care,
     h('div', { class: 'row' }, h('button', { class: 'btn secondary', type: 'button', onclick: addPreset }, '＋ Ajouter ces textes à ma liste'), removePreset),
     h('h2', {}, 'Personnes à prévenir'), contactRow(f.contacts[0], 0), contactRow(f.contacts[1], 1), contactRow(f.contacts[2], 2),
