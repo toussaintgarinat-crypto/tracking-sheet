@@ -29,3 +29,42 @@ export function lines(f) {
 export const payload = f => lines(f).join('\n');
 export const bytes = f => new TextEncoder().encode(payload(f)).length;
 export const isEmergency = text => /^URGENCE MEDICALE/.test(String(text).trim());
+
+// ---- QR « discret » : uniquement « À savoir » + « Conduite à tenir » (petit, à coller ou glisser n'importe où) ----
+export function miniLines(f) {
+  const out = ['URGENCE MEDICALE - CONDUITE A TENIR'];
+  const add = (k, v) => { v = clean(v); if (v) out.push(`${k}: ${v}`); };
+  add('A SAVOIR', f.special); add('CONDUITE A TENIR', f.care);
+  return out;
+}
+export const hasMini = f => !!(clean(f.special) || clean(f.care));
+export const miniPayload = f => miniLines(f).join('\n');
+export const miniBytes = f => new TextEncoder().encode(miniPayload(f)).length;
+
+// ---- Pathologies courantes → « À savoir » + « Conduite à tenir » pré-remplis (conseils généraux pour un passant, à adapter avec le médecin) ----
+export const PRESETS = [
+  { k: 'tsa', label: 'Trouble du spectre autistique', care: 'Parler calmement, phrases courtes. Ne pas toucher ni crier. L’isoler du bruit et de la foule, lui laisser du temps. Appeler la personne à prévenir.' },
+  { k: 'epi', label: 'Épilepsie', care: 'Pendant la crise : ne rien mettre dans la bouche, ne pas la retenir, protéger la tête. Après : la mettre sur le côté. Appeler le 15 si la crise dure plus de 5 min ou en cas de blessure.' },
+  { k: 'dia', label: 'Diabète (sous insuline)', care: 'Malaise, sueurs, confusion : si elle est consciente, donner du sucre (jus, 3 morceaux). Si elle est inconsciente : ne rien donner à boire, la mettre sur le côté, appeler le 15.' },
+  { k: 'sch', label: 'Schizophrénie', care: 'Parler calmement, sans contredire ni se moquer. Rester à distance, éviter la foule et le bruit. Ne pas la toucher sans prévenir. Appeler un proche, ou le 15 en cas de danger.' },
+  { k: 'bip', label: 'Trouble bipolaire', care: 'Parler calmement, sans élever la voix ni contredire. Éviter la foule et le bruit. Appeler la personne à prévenir ; le 15 si elle est en danger ou met autrui en danger.' },
+  { k: 'ang', label: 'Crise d’angoisse / trouble anxieux', care: 'Rester près d’elle, calme. La faire respirer lentement avec vous, l’isoler du bruit. Ne pas minimiser. Appeler un proche si la crise persiste.' },
+  { k: 'ast', label: 'Asthme', care: 'Crise : l’asseoir, l’aider à prendre son inhalateur (souvent bleu) qu’elle a sur elle. Rester calme. Appeler le 15 si pas d’amélioration rapide ou lèvres bleutées.' },
+  { k: 'all', label: 'Allergie sévère (risque de choc)', care: 'Gonflement du visage ou gêne respiratoire : l’aider à utiliser son stylo d’adrénaline (cuisse) et appeler le 15 immédiatement. Ne pas la laisser seule.' },
+  { k: 'car', label: 'Maladie cardiaque', care: 'Douleur dans la poitrine ou malaise : l’asseoir au calme, appeler le 15, ne pas la laisser seule. Inconsciente et ne respire pas : massage cardiaque et défibrillateur.' },
+  { k: 'ant', label: 'Sous anticoagulants', care: 'En cas de chute, de choc à la tête ou de saignement, même léger : appuyer fermement sur la plaie et appeler le 15.' },
+  { k: 'alz', label: 'Maladie d’Alzheimer / troubles de la mémoire', care: 'Peut être désorientée. Parler doucement, sans la contredire, ne pas la laisser partir seule. Appeler la personne à prévenir indiquée.' },
+  { k: 'dis', label: 'Déficience intellectuelle (ex. trisomie 21)', care: 'Parler simplement et avec bienveillance, sans la brusquer. Ne pas la laisser seule. Appeler la personne à prévenir.' },
+  { k: 'sou', label: 'Surdité / malentendant', care: 'Ne comprend pas à l’oral : se placer face à elle, articuler, écrire ou faire des gestes. Ne pas crier.' },
+];
+const KEY = 'urgPresets';
+export function loadCustom() {
+  try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter(p => p && p.label && p.care) : []; } catch { return []; }
+}
+export function saveCustom(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* ignoré */ } }
+
+// Taille minimale d'impression (cm) d'un QR (marge comprise) pour rester lisible : ~0,45 mm par module
+export function minSizeCm(svg) {
+  const m = /viewBox="0 0 (\d+) /.exec(svg); const mods = m ? +m[1] / 4 : 0; // cellSize 4, marge comprise
+  return Math.ceil(mods * 0.45 / 10 * 2) / 2; // arrondi au 0,5 cm supérieur
+}

@@ -90,6 +90,7 @@ const routes = [
   [/^urgence$/, urgenceListView],
   [/^urgence\/lue$/, urgenceLueView],
   [/^urgence\/([^/]+)\/carte$/, urgenceCarteView],
+  [/^urgence\/([^/]+)\/mini$/, urgenceMiniView],
   [/^urgence\/([^/]+)$/, urgenceEditView],
   [/^suivi$/, suiviView],
   [/^scansync$/, scanSyncView],
@@ -147,7 +148,7 @@ function modeSwitch() {
 
 async function render() {
   if (stopCamera) { stopCamera(); stopCamera = null; }
-  document.body.classList.remove('plabel', 'pcard');
+  document.body.classList.remove('plabel', 'pcard', 'pmini');
   const path = location.hash.replace(/^#\/?/, '');
   clear(app);
   setHeader('Suivi hospitalier', false);
@@ -854,6 +855,34 @@ async function urgenceEditView(id) {
   const inp = (key, label, ph, type = 'text') => h('label', {}, label, h('input', { type, value: f[key] || '', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }));
   const area = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
   const area2 = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', maxlength: ug.MAX_FIELD, placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
+  const special = area2('special', 'À savoir (pathologie)', 'Ex : trouble du spectre autistique, schizophrénie, épilepsie');
+  const care = area2('care', 'Conduite à tenir', 'Ex : parler calmement, ne pas toucher ni crier, l’isoler du bruit, appeler sa mère');
+  const setTxt = (lab, k, v) => { lab.querySelector('textarea').value = v; f[k] = v; };
+  let customs = ug.loadCustom();
+  const presetSel = h('select', { 'aria-label': 'Choisir une pathologie dans la liste', onchange: e => pick(e.target.value) });
+  const removePreset = h('button', { class: 'btn danger', type: 'button', hidden: true, onclick: () => {
+    const cur = presetSel.value; if (!cur.startsWith('c:')) return;
+    confirmDo('Retirer « ' + cur.slice(2) + ' » de votre liste ?', () => { customs = customs.filter(c => c.label !== cur.slice(2)); ug.saveCustom(customs); fillSel(''); toast('Retiré de votre liste'); });
+  } }, '🗑 Retirer de ma liste');
+  function fillSel(cur) {
+    presetSel.replaceChildren(h('option', { value: '' }, '— Choisir dans la liste —'),
+      customs.length ? h('optgroup', { label: 'Mes pathologies' }, customs.map(p => h('option', { value: 'c:' + p.label }, p.label))) : null,
+      h('optgroup', { label: 'Pathologies courantes' }, ug.PRESETS.map(p => h('option', { value: 'p:' + p.k }, p.label))));
+    presetSel.value = cur; removePreset.hidden = !cur.startsWith('c:');
+  }
+  function pick(v) {
+    removePreset.hidden = !v.startsWith('c:');
+    const p = v.startsWith('c:') ? customs.find(c => c.label === v.slice(2)) : ug.PRESETS.find(x => 'p:' + x.k === v);
+    if (!p) return;
+    const apply = () => { setTxt(special, 'special', p.label); setTxt(care, 'care', p.care); count(); };
+    if ((f.care || '').trim() && f.care !== p.care) confirmDo('Remplacer la conduite à tenir actuelle par celle de « ' + p.label + ' » ?', apply); else apply();
+  }
+  function addPreset() {
+    const label = (f.special || '').trim(), txt = (f.care || '').trim();
+    if (!label || !txt) return toast('Remplissez d’abord « À savoir » et « Conduite à tenir »');
+    customs = customs.filter(c => c.label !== label).concat({ label, care: txt }); ug.saveCustom(customs); fillSel('c:' + label); toast('Ajouté à votre liste ✓');
+  }
+  fillSel('');
   const blood = h('select', { 'aria-label': 'Groupe sanguin', onchange: e => { f.blood = e.target.value; count(); } }, ug.BLOODS.map(b => h('option', { value: b, selected: b === f.blood }, b || '— non renseigné')));
   const counter = h('p', { class: 'hint' });
   function count() { const n = ug.bytes(f); counter.textContent = `Taille du QR : ${n} / ${ug.MAX_BYTES} octets${n > ug.MAX_BYTES ? ' : trop dense, raccourcissez' : ''}`; counter.classList.toggle('error', n > ug.MAX_BYTES); }
@@ -874,8 +903,10 @@ async function urgenceEditView(id) {
     area('conditions', 'Antécédents / maladies', 'Ex : diabète type 1, asthme'), area('devices', 'Dispositifs médicaux', 'Ex : pacemaker, prothèse de hanche'),
     h('h2', {}, 'Si la personne est en difficulté (lieu public, magasin…)'),
     h('p', { class: 'hint' }, 'Facultatif. Une ou deux phrases pour qu’un commerçant, un agent de sécurité ou un passant sache comment réagir. Elles apparaissent en premier à la lecture du QR.'),
-    area2('special', 'À savoir (pathologie)', 'Ex : trouble du spectre autistique, schizophrénie, épilepsie'),
-    area2('care', 'Conduite à tenir', 'Ex : parler calmement, ne pas toucher ni crier, l’isoler du bruit, appeler sa mère'),
+    h('label', {}, 'Choisir dans la liste', presetSel),
+    h('p', { class: 'hint' }, 'Choisir une pathologie remplit les deux cases ci-dessous : relisez et adaptez-les (idéalement avec votre médecin). Conseils généraux pour un passant, pas une consigne médicale.'),
+    special, care,
+    h('div', { class: 'row' }, h('button', { class: 'btn secondary', type: 'button', onclick: addPreset }, '＋ Ajouter ces textes à ma liste'), removePreset),
     h('h2', {}, 'Personnes à prévenir'), contactRow(f.contacts[0], 0), contactRow(f.contacts[1], 1), contactRow(f.contacts[2], 2),
     h('h2', {}, 'Personne de confiance'), h('p', { class: 'hint' }, 'La personne que vous avez désignée pour être consultée et transmettre vos volontés si vous ne pouvez plus vous exprimer.'),
     contactRow(f.trust, 'confiance'),
@@ -905,11 +936,46 @@ async function urgenceCarteView(id) {
     h('p', { class: 'hint' }, `Le QR contient exactement ce texte (${n} octets) : tout lecteur de QR l’affiche, sans application ni réseau.`),
     h('button', { class: 'btn big', type: 'button', onclick: () => window.print() }, '🖨 Imprimer (carte à découper + fiche)'),
     h('p', { class: 'hint' }, 'À l’impression : la carte (format portefeuille) en haut, à découper et plastifier ; la fiche complète en dessous, à afficher chez vous en évidence (porte du frigo, entrée).'),
+    ug.hasMini(f) ? link(`#/urgence/${id}/mini`, '🔲 QR discret : « À savoir » + « Conduite à tenir » seulement', 'btn secondary') : null,
     h('div', { class: 'row' }, link(`#/urgence/${id}`, '✎ Modifier', 'btn secondary'),
       h('button', { class: 'btn secondary', type: 'button', onclick: async () => {
         try { if (navigator.share) { await navigator.share({ text, title: 'Fiche d’urgence' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
         try { await navigator.clipboard.writeText(text); toast('Texte copié'); } catch { toast('Copie impossible'); }
       } }, '↗ Partager le texte')));
+}
+
+// QR discret : seulement « À savoir » + « Conduite à tenir », en petit format imprimable (autocollant, étui, vêtement…)
+async function urgenceMiniView(id) {
+  const f = await db.get('emergency', id);
+  if (!f || !ug.hasMini(f)) { location.hash = f ? `#/urgence/${id}` : '#/urgence'; return; }
+  setHeader('QR discret', true);
+  document.body.classList.add('pmini');
+  const text = ug.miniPayload(f), n = ug.miniBytes(f);
+  const svg = qrSvg(text, { ecc: 'M' }), min = ug.minSizeCm(svg);
+  const SIZES = [2.5, 3, 3.5, 4, 5, 6];
+  const st = { size: SIZES.find(x => x >= min) || 6, copies: 6, legend: true };
+  const out = h('div', { class: 'minis' }), warn = h('p', { class: 'hint' });
+  const draw = () => {
+    clear(out);
+    for (let i = 0; i < st.copies; i++) {
+      const q = h('div', { class: 'qr', style: `width:${st.size}cm` }); q.innerHTML = svg;
+      out.append(h('div', { class: 'mini' }, q, st.legend ? h('small', {}, 'Scanner : conduite à tenir') : null));
+    }
+    const bad = st.size < min;
+    warn.textContent = bad ? `⚠ Trop petit pour ce texte : il faut au moins ${min} cm pour que les téléphones le lisent. Choisissez une taille plus grande ou raccourcissez les textes.`
+      : `✓ Taille lisible (minimum conseillé pour ce texte : ${min} cm). Texte : ${n} octets.`;
+    warn.classList.toggle('error', bad);
+  };
+  const sel = (label, opts, cur, on) => h('label', {}, label, h('select', { onchange: e => { on(e.target.value); draw(); } }, opts.map(([v, t]) => h('option', { value: v, selected: String(v) === String(cur) }, t))));
+  put(h('p', { class: 'lead' }, 'Ce QR ne contient que « À savoir » et « Conduite à tenir » (sans nom, sans coordonnées) : on peut l’imprimer petit et le glisser dans un étui, un portefeuille, un sac ou un vêtement.'),
+    sel('Taille du QR', SIZES.map(x => [x, `${x} cm`]), st.size, v => { st.size = +v; }),
+    sel('Nombre d’exemplaires sur la feuille', [1, 2, 4, 6, 8, 12].map(x => [x, String(x)]), st.copies, v => { st.copies = +v; }),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: true, onchange: e => { st.legend = e.target.checked; draw(); } }), ' Ajouter la légende « Scanner : conduite à tenir »'),
+    warn, out,
+    h('button', { class: 'btn big', type: 'button', onclick: () => window.print() }, '🖨 Imprimer'),
+    h('p', { class: 'hint' }, 'Conseils : papier mat, noir sur blanc, QR plat (ni plié ni froissé). Un plastique transparent ou une plastification mate ne gêne pas ; évitez les reflets brillants. Testez toujours avec votre téléphone avant de le ranger.'),
+    h('div', { class: 'row' }, link(`#/urgence/${id}/carte`, '← Retour à la carte', 'btn secondary')));
+  draw();
 }
 
 // Lecture d'une fiche d'urgence scannée avec l'application (mode soignant)

@@ -1,9 +1,18 @@
 // Numéro de version affiché dans l'application + notes « Nouveautés » pour les utilisateurs.
 // À chaque publication : ajouter une entrée EN TÊTE de NEWS, mettre VERSION à jour,
 // et incrémenter VERSION dans sw.js (pour que les appareils récupèrent la nouvelle version).
-export const VERSION = '1.7';
+export const VERSION = '1.8';
 
 export const NEWS = [
+  {
+    v: '1.8', date: '2026-12-30', title: 'Fiche d’urgence : liste de pathologies et QR discret',
+    items: [
+      '📋 Dans la fiche d’urgence, une liste de pathologies courantes (autisme, épilepsie, diabète, schizophrénie, asthme…) remplit « À savoir » et « Conduite à tenir ». Relisez et adaptez le texte.',
+      '＋ Vous pouvez ajouter vos propres pathologies à la liste (« Ajouter ces textes à ma liste ») et les retirer ensuite.',
+      '🔲 Nouveau « QR discret » : un QR qui ne contient que « À savoir » et « Conduite à tenir » (sans nom ni coordonnées), à imprimer en petit (2,5 à 6 cm), en plusieurs exemplaires, avec vérification de la taille minimale lisible.',
+    ],
+    tip: 'Testez toujours le QR imprimé avec votre téléphone. Ma liste personnelle reste sur cet appareil (elle n’est pas dans la sauvegarde).',
+  },
   {
     v: '1.7', date: '2026-12-29', title: 'Fiche d’urgence : conduite à tenir',
     items: [

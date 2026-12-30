@@ -206,3 +206,10 @@ pre.raw.urg { font-size: 1.05rem; white-space: pre-wrap; background: var(--card)
 .c-hit { fill: transparent; cursor: pointer; }
 .chart-read { min-height: 2.6em; }
 .tbl { width: 100%; border-collapse: collapse; font-size: .9rem; } .tbl th, .tbl td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--line); }
+
+/* QR discret (conduite à tenir seulement) */
+.minis { display: flex; flex-wrap: wrap; gap: 4mm; }
+.mini { display: flex; flex-direction: column; align-items: center; gap: 1mm; padding: 1.5mm; border: 1px dashed #999; background: #fff; color: #111; break-inside: avoid; }
+.mini .qr { padding: 0; border-radius: 0; line-height: 0; max-width: 100%; }
+.mini small { font-size: 6.5pt; line-height: 1.1; text-align: center; }
+@media print { body.pmini main > *:not(.minis) { display: none !important; } body.pmini .mini { border-color: #000; } }
