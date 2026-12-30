@@ -30,11 +30,11 @@ export function lines(f) {
 }
 export const payload = f => lines(f).join('\n');
 export const bytes = f => new TextEncoder().encode(payload(f)).length;
-export const isEmergency = text => /^URGENCE MEDICALE/.test(String(text).trim());
+export const isEmergency = text => /^(URGENCE MEDICALE|A SAVOIR:|CONDUITE A TENIR:)/.test(String(text).trim());
 
 // ---- QR « discret » : uniquement « À savoir » + « Conduite à tenir » (petit, à coller ou glisser n'importe où) ----
 export function miniLines(f) {
-  const out = ['URGENCE MEDICALE - CONDUITE A TENIR'];
+  const out = []; // volontairement sans titre « URGENCE MEDICALE » : seulement les deux lignes utiles
   const add = (k, v) => { v = clean(v); if (v) out.push(`${k}: ${v}`); };
   add('A SAVOIR', f.special); add('CONDUITE A TENIR', f.care);
   return out;

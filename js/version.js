@@ -1,9 +1,15 @@
 // Numéro de version affiché dans l'application + notes « Nouveautés » pour les utilisateurs.
 // À chaque publication : ajouter une entrée EN TÊTE de NEWS, mettre VERSION à jour,
 // et incrémenter VERSION dans sw.js (pour que les appareils récupèrent la nouvelle version).
-export const VERSION = '1.9';
+export const VERSION = '1.10';
 
 export const NEWS = [
+  {
+    v: '1.10', date: '2026-12-30', title: 'Fiche discrète : sans le titre « Urgence médicale »',
+    items: [
+      '🔲 À la lecture du QR de la fiche discrète, on ne voit plus que « À savoir » et « Conduite à tenir », sans le titre « URGENCE MÉDICALE ». Les QR déjà imprimés gardent l’ancien titre : réimprimez-les.',
+    ],
+  },
   {
     v: '1.9', date: '2026-12-30', title: 'Fiche discrète dans le menu, nom et prénom séparés',
     items: [
