@@ -838,9 +838,13 @@ async function backupView() {
 async function urgenceListView() {
   setHeader('Fiche d’urgence', true);
   const list = (await db.all('emergency')).sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  const cards = h('div', { class: 'cards' }, list.map(f => h('a', { class: 'card patient', href: `#/urgence/${f.id}/carte` },
-    h('strong', {}, f.label || f.name || 'Fiche'), h('span', {}, [f.name, f.blood && `Groupe ${f.blood}`].filter(Boolean).join(' · ')),
-    h('small', {}, `Modifiée le ${fmtDateLong(f.updated || Date.now())}`))));
+  const cards = h('div', { class: 'cards' }, list.flatMap(f => [
+    h('a', { class: 'card patient', href: `#/urgence/${f.id}/carte` },
+      h('strong', {}, f.label || f.name || 'Fiche'), h('span', {}, [f.name, f.blood && `Groupe ${f.blood}`].filter(Boolean).join(' · ')),
+      h('small', {}, `Modifiée le ${fmtDateLong(f.updated || Date.now())}`)),
+    ug.hasMini(f) ? h('a', { class: 'card patient', href: `#/urgence/${f.id}/mini` },
+      h('strong', {}, '🔲 Fiche discrète : ' + (f.name || f.label || 'Fiche')), h('span', {}, f.special || 'Conduite à tenir'),
+      h('small', {}, 'À savoir + conduite à tenir seulement')) : null]));
   if (!list.length) cards.append(h('p', { class: 'empty' }, 'Aucune fiche. Créez la vôtre, ou celle d’un proche (enfant, parent).'));
   put(h('p', { class: 'lead' }, 'Les informations vitales dans un QR code, à glisser dans le portefeuille ou à afficher chez vous. En cas d’accident, les secours le scannent avec n’importe quel téléphone, sans application ni réseau.'),
     cards, link('#/urgence/new', '＋ Créer une fiche d’urgence', 'btn big'),
@@ -851,7 +855,7 @@ async function urgenceEditView(id) {
   const existing = id === 'new' ? null : await db.get('emergency', id);
   if (id !== 'new' && !existing) { location.hash = '#/urgence'; return; }
   setHeader(existing ? 'Modifier la fiche' : 'Nouvelle fiche d’urgence', true);
-  const f = existing ? { ...ug.blank(), ...existing, trust: { ...ug.blank().trust, ...(existing.trust || {}) }, contacts: [...ug.blank().contacts].map((c, i) => ({ ...c, ...(existing.contacts?.[i] || {}) })) } : ug.blank();
+  const f = existing ? { ...ug.blank(), ...existing, lastName: existing.lastName ?? (existing.firstName ? '' : existing.name || ''), firstName: existing.firstName || '', trust: { ...ug.blank().trust, ...(existing.trust || {}) }, contacts: [...ug.blank().contacts].map((c, i) => ({ ...c, ...(existing.contacts?.[i] || {}) })) } : ug.blank();
   const inp = (key, label, ph, type = 'text') => h('label', {}, label, h('input', { type, value: f[key] || '', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }));
   const area = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
   const area2 = (key, label, ph) => h('label', {}, label, h('textarea', { rows: 2, class: 'note', maxlength: ug.MAX_FIELD, placeholder: ph || '', 'aria-label': label, oninput: e => { f[key] = e.target.value; count(); } }, f[key] || ''));
@@ -891,13 +895,14 @@ async function urgenceEditView(id) {
     h('input', { type: 'text', value: c.r, placeholder: 'Lien (mère, conjoint…)', 'aria-label': `Contact ${typeof i === 'number' ? i + 1 : i} : lien`, oninput: e => { c.r = e.target.value; count(); } }),
     h('input', { type: 'text', inputmode: 'tel', value: c.t, placeholder: 'Téléphone', 'aria-label': `Contact ${typeof i === 'number' ? i + 1 : i} : téléphone`, oninput: e => { c.t = e.target.value; count(); } }));
   const save = h('button', { class: 'btn big', type: 'button', onclick: async () => {
-    if (!f.name.trim()) return toast('Indiquez le nom de la personne');
+    f.lastName = (f.lastName || '').trim(); f.firstName = (f.firstName || '').trim(); f.name = ug.fullName(f);
+    if (!f.name) return toast('Indiquez le nom et le prénom de la personne');
     if (ug.bytes(f) > ug.MAX_BYTES) return toast('Fiche trop longue pour un QR lisible : raccourcissez');
     f.id = f.id || uid(); f.label = f.label || f.name; f.updated = Date.now();
     await db.put('emergency', f); toast('Fiche enregistrée ✓'); location.hash = `#/urgence/${f.id}/carte`;
   } }, 'Enregistrer et voir la carte');
   put(h('p', { class: 'hint' }, '⚠ Toute personne qui scanne le QR lit ces informations, sans code : il doit rester lisible en urgence. Ne mettez que l’essentiel.'),
-    inp('name', 'Nom et prénom', 'Ex : Léa Martin'), inp('birth', 'Date de naissance', '', 'date'),
+    inp('lastName', 'Nom', 'Ex : Martin'), inp('firstName', 'Prénom', 'Ex : Léa'), inp('birth', 'Date de naissance', '', 'date'),
     h('label', {}, 'Groupe sanguin', blood),
     area('allergies', 'Allergies', 'Ex : pénicilline, arachide'), area('meds', 'Traitements en cours', 'Ex : insuline, anticoagulant'),
     area('conditions', 'Antécédents / maladies', 'Ex : diabète type 1, asthme'), area('devices', 'Dispositifs médicaux', 'Ex : pacemaker, prothèse de hanche'),
@@ -936,7 +941,7 @@ async function urgenceCarteView(id) {
     h('p', { class: 'hint' }, `Le QR contient exactement ce texte (${n} octets) : tout lecteur de QR l’affiche, sans application ni réseau.`),
     h('button', { class: 'btn big', type: 'button', onclick: () => window.print() }, '🖨 Imprimer (carte à découper + fiche)'),
     h('p', { class: 'hint' }, 'À l’impression : la carte (format portefeuille) en haut, à découper et plastifier ; la fiche complète en dessous, à afficher chez vous en évidence (porte du frigo, entrée).'),
-    ug.hasMini(f) ? link(`#/urgence/${id}/mini`, '🔲 QR discret : « À savoir » + « Conduite à tenir » seulement', 'btn secondary') : null,
+    ug.hasMini(f) ? link(`#/urgence/${id}/mini`, '🔲 Fiche discrète (« À savoir » + « Conduite à tenir » seulement)', 'btn secondary') : null,
     h('div', { class: 'row' }, link(`#/urgence/${id}`, '✎ Modifier', 'btn secondary'),
       h('button', { class: 'btn secondary', type: 'button', onclick: async () => {
         try { if (navigator.share) { await navigator.share({ text, title: 'Fiche d’urgence' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
@@ -948,7 +953,7 @@ async function urgenceCarteView(id) {
 async function urgenceMiniView(id) {
   const f = await db.get('emergency', id);
   if (!f || !ug.hasMini(f)) { location.hash = f ? `#/urgence/${id}` : '#/urgence'; return; }
-  setHeader('QR discret', true);
+  setHeader('Fiche discrète', true);
   document.body.classList.add('pmini');
   const text = ug.miniPayload(f), n = ug.miniBytes(f);
   const svg = qrSvg(text, { ecc: 'M' }), min = ug.minSizeCm(svg);
@@ -967,7 +972,11 @@ async function urgenceMiniView(id) {
     warn.classList.toggle('error', bad);
   };
   const sel = (label, opts, cur, on) => h('label', {}, label, h('select', { onchange: e => { on(e.target.value); draw(); } }, opts.map(([v, t]) => h('option', { value: v, selected: String(v) === String(cur) }, t))));
-  put(h('p', { class: 'lead' }, 'Ce QR ne contient que « À savoir » et « Conduite à tenir » (sans nom, sans coordonnées) : on peut l’imprimer petit et le glisser dans un étui, un portefeuille, un sac ou un vêtement.'),
+  const prev = h('div', { class: 'qrbox' }); prev.append(h('div', { class: 'qr' })); prev.firstChild.innerHTML = svg;
+  put(h('p', { class: 'lead' }, 'Fiche discrète de ' + (f.name || 'la personne') + ' : elle ne contient que « À savoir » et « Conduite à tenir » (sans nom ni coordonnées).'),
+    prev, h('pre', { class: 'raw urg' }, ug.miniLines(f).join('\n')),
+    h('h2', {}, 'Imprimer'),
+    h('p', { class: 'hint' }, 'À imprimer petit pour la glisser dans un étui, un portefeuille, un sac ou un vêtement.'),
     sel('Taille du QR', SIZES.map(x => [x, `${x} cm`]), st.size, v => { st.size = +v; }),
     sel('Nombre d’exemplaires sur la feuille', [1, 2, 4, 6, 8, 12].map(x => [x, String(x)]), st.copies, v => { st.copies = +v; }),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: true, onchange: e => { st.legend = e.target.checked; draw(); } }), ' Ajouter la légende « Scanner : conduite à tenir »'),

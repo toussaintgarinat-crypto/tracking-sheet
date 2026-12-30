@@ -4,9 +4,11 @@ export const BLOODS = ['', 'O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'In
 export const MAX_FIELD = 220; // « particularité » et « conduite à tenir » : une ou deux phrases
 export const MAX_BYTES = 900; // au-delà, le QR devient trop dense pour une carte de portefeuille
 
-export const blank = () => ({ id: '', label: '', name: '', birth: '', blood: '', allergies: '', meds: '', conditions: '', devices: '', special: '', care: '',
+export const blank = () => ({ id: '', label: '', name: '', lastName: '', firstName: '', birth: '', blood: '', allergies: '', meds: '', conditions: '', devices: '', special: '', care: '',
   contacts: [{ n: '', t: '', r: '' }, { n: '', t: '', r: '' }, { n: '', t: '', r: '' }], doctor: '', doctorTel: '', trust: { n: '', t: '', r: '' }, directives: '', note: '' });
 
+// Nom affiché partout : « Prénom Nom »
+export const fullName = f => [clean(f.firstName), clean(f.lastName)].filter(Boolean).join(' ') || clean(f.name);
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
 const fmtBirth = b => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : clean(b); };
 

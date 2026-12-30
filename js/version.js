@@ -1,9 +1,16 @@
 // Numéro de version affiché dans l'application + notes « Nouveautés » pour les utilisateurs.
 // À chaque publication : ajouter une entrée EN TÊTE de NEWS, mettre VERSION à jour,
 // et incrémenter VERSION dans sw.js (pour que les appareils récupèrent la nouvelle version).
-export const VERSION = '1.8';
+export const VERSION = '1.9';
 
 export const NEWS = [
+  {
+    v: '1.9', date: '2026-12-30', title: 'Fiche discrète dans le menu, nom et prénom séparés',
+    items: [
+      '🔲 La « fiche discrète » (À savoir + conduite à tenir) s’affiche maintenant dans la liste de « Ma fiche d’urgence », juste sous la fiche complète, avec son QR et son texte. L’impression est en dessous.',
+      '🧾 À la création d’une fiche d’urgence, le nom et le prénom sont deux champs séparés. Les anciennes fiches restent lisibles : leur nom complet est placé dans « Nom », à corriger si besoin.',
+    ],
+  },
   {
     v: '1.8', date: '2026-12-30', title: 'Fiche d’urgence : liste de pathologies et QR discret',
     items: [

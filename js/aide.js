@@ -38,7 +38,7 @@ export const SECTIONS = [
     'Le QR code contient ce texte lisible : en cas d’accident, les secours le scannent avec n’importe quel téléphone, sans application ni réseau.',
     '« 🖨 Imprimer » produit une carte au format portefeuille (à découper et plastifier) et une fiche complète à afficher chez soi, en évidence.',
     'Dans « À savoir / Conduite à tenir », choisissez une pathologie dans la liste : les deux cases se remplissent (à relire et adapter). « Ajouter ces textes à ma liste » enregistre les vôtres sur cet appareil.',
-    'Sur la carte : « QR discret » imprime un petit QR avec seulement « À savoir » et « Conduite à tenir » (taille 2,5 à 6 cm, plusieurs exemplaires). L’application indique la taille minimale lisible selon la longueur du texte. Testez-le avec votre téléphone.',
+    'Dans la liste « Ma fiche d’urgence », la « Fiche discrète » apparaît sous la fiche complète : elle affiche un petit QR avec seulement « À savoir » et « Conduite à tenir », et permet de l’imprimer (taille 2,5 à 6 cm, plusieurs exemplaires). L’application indique la taille minimale lisible selon la longueur du texte. Testez-le avec votre téléphone.',
     'Le QR n’est volontairement pas protégé par un code : il doit rester lisible en urgence. Toute personne qui le scanne lit son contenu. N’y mettez que l’essentiel. Taille limitée pour rester lisible.',
     'En mode soignant, « Recevoir un bilan » reconnaît aussi une fiche d’urgence et l’affiche (sans l’enregistrer).',
     'Pensez à mettre vos informations d’urgence dans « Santé » (iPhone) ou « Informations d’urgence » (Android) : accessibles écran verrouillé. Mettez la fiche à jour quand un traitement change.',
